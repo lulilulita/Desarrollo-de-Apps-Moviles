@@ -3,6 +3,7 @@ package com.example.desarrolloappmoviles.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -12,11 +13,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.desarrolloappmoviles.R
 import com.example.desarrolloappmoviles.viewmodel.LoginViewModel
+import androidx.compose.ui.Alignment
 
 @Composable
 fun LoginScreen(
@@ -30,10 +33,50 @@ fun LoginScreen(
         modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Image(painterResource(R.drawable.muni_logo), "Logo municipal de referencia", Modifier.size(76.dp))
-        Text("CuidApp", style = MaterialTheme.typography.headlineMedium)
-        Text("Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
-        Text("Ingresa tus datos para continuar.")
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondary,
+                    shape = CircleShape
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Ícono de CuidApp",
+                        modifier = Modifier.padding(10.dp).size(42.dp)
+                    )
+                }
+
+                Text(
+                    "CuidApp",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    "Una comunidad más segura empieza contigo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("Qué bueno verte", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "Inicia sesión para informar y seguir situaciones de tu comunidad.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         OutlinedTextField(
             value = viewModel.correo,
@@ -46,9 +89,10 @@ fun LoginScreen(
             leadingIcon = { Icon(Icons.Filled.Email, "Correo electrónico") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             isError = viewModel.errorCorreo.isNotEmpty(),
-            supportingText = { Text(viewModel.errorCorreo) },
+            supportingText = {if (viewModel.errorCorreo.isNotEmpty()) {Text(viewModel.errorCorreo)} },
             enabled = !viewModel.cargando,
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
@@ -63,19 +107,32 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             isError = viewModel.errorContrasena.isNotEmpty(),
-            supportingText = { Text(viewModel.errorContrasena) },
+            supportingText = {if (viewModel.errorContrasena.isNotEmpty()) {Text(viewModel.errorContrasena)}},
             enabled = !viewModel.cargando,
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
         Button(
             onClick = { viewModel.validarLogin() },
             enabled = !viewModel.cargando,
-            modifier = Modifier.fillMaxWidth()
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp)
         ) {
             if (viewModel.cargando) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
-            } else Text("Ingresar")
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text(
+                    "Iniciar sesión",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
         TextButton(onClick = abrirRegistro, enabled = !viewModel.cargando, modifier = Modifier.fillMaxWidth()) {
             Text("¿No tienes cuenta? Regístrate")

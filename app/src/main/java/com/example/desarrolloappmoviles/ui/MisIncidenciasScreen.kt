@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,24 +17,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.desarrolloappmoviles.model.IncidenciaEntity
 import com.example.desarrolloappmoviles.viewmodel.IncidenciaViewModel
@@ -58,7 +59,7 @@ import java.util.Locale
 @Composable
 fun MisIncidenciasScreen(
     viewModel: IncidenciaViewModel,
-    volverInicio: () -> Unit,
+    crearReporte: () -> Unit,
     modifier: Modifier = Modifier,
     abrirDetalle: (IncidenciaEntity) -> Unit = {}
 ) {
@@ -67,6 +68,7 @@ fun MisIncidenciasScreen(
     var estadoSeleccionado by rememberSaveable { mutableStateOf("Todos") }
     var menuEstadosAbierto by remember { mutableStateOf(false) }
     var incidenciaPorEliminar by remember { mutableStateOf<IncidenciaEntity?>(null) }
+
     val correoUsuario = viewModel.correoUsuarioActual
         .trim()
         .lowercase()
@@ -112,9 +114,7 @@ fun MisIncidenciasScreen(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(34.dp)
                 )
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = "Incidencias comunitarias",
                         style = MaterialTheme.typography.headlineSmall,
@@ -129,33 +129,38 @@ fun MisIncidenciasScreen(
             Text(viewModel.errorConsulta, color = MaterialTheme.colorScheme.error)
             OutlinedButton(
                 onClick = {
-                    if (estadoSeleccionado == "Todos") viewModel.cargarIncidencias()
-                    else viewModel.filtrarIncidenciasPorEstado(estadoSeleccionado)
+                    if (estadoSeleccionado == "Todos") {
+                        viewModel.cargarIncidencias()
+                    } else {
+                        viewModel.filtrarIncidenciasPorEstado(estadoSeleccionado)
+                    }
                 }
-            ) { Text("Reintentar") }
+            ) {
+                Text("Reintentar")
+            }
         }
 
         PrimaryTabRow(selectedTabIndex = pestanaSeleccionada) {
             Tab(
                 selected = pestanaSeleccionada == 0,
                 onClick = { pestanaSeleccionada = 0 },
-                text = {
-                    Text("Mis incidencias (${incidenciasPropias.size})")
-                }
+                text = { Text("Mis incidencias (${incidenciasPropias.size})") }
             )
             Tab(
                 selected = pestanaSeleccionada == 1,
                 onClick = { pestanaSeleccionada = 1 },
-                text = {
-                    Text("Comunidad (${incidenciasOtrosSectores.size})")
-                }
+                text = { Text("Comunidad (${incidenciasOtrosSectores.size})") }
             )
         }
 
         Box {
-            OutlinedButton(onClick = { menuEstadosAbierto = true }) {
+            OutlinedButton(
+                onClick = { menuEstadosAbierto = true },
+                shape = MaterialTheme.shapes.medium
+            ) {
                 Text("Estado: $estadoSeleccionado")
             }
+
             DropdownMenu(
                 expanded = menuEstadosAbierto,
                 onDismissRequest = { menuEstadosAbierto = false }
@@ -166,8 +171,11 @@ fun MisIncidenciasScreen(
                         onClick = {
                             estadoSeleccionado = estado
                             menuEstadosAbierto = false
-                            if (estado == "Todos") viewModel.cargarIncidencias()
-                            else viewModel.filtrarIncidenciasPorEstado(estado)
+                            if (estado == "Todos") {
+                                viewModel.cargarIncidencias()
+                            } else {
+                                viewModel.filtrarIncidenciasPorEstado(estado)
+                            }
                         }
                     )
                 }
@@ -182,26 +190,39 @@ fun MisIncidenciasScreen(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(36.dp)
                     )
+
                     Text(
                         text = if (pestanaSeleccionada == 0) {
                             "Aún no has registrado incidencias."
                         } else {
                             "Aún no hay reportes de otros usuarios ficticios."
-                        }
+                        },
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    if (pestanaSeleccionada == 0) {
+                        OutlinedButton(
+                            onClick = crearReporte,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text("Crear mi primer reporte")
+                        }
+                    }
                 }
             }
         } else {
@@ -211,17 +232,11 @@ fun MisIncidenciasScreen(
                     alTocar = { abrirDetalle(incidencia) },
                     alSolicitarEliminar = if (pestanaSeleccionada == 0) {
                         { incidenciaPorEliminar = incidencia }
-                    } else null
+                    } else {
+                        null
+                    }
                 )
             }
-        }
-
-        OutlinedButton(
-            onClick = volverInicio,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Volver al inicio")
         }
     }
 
@@ -229,7 +244,9 @@ fun MisIncidenciasScreen(
         AlertDialog(
             onDismissRequest = { incidenciaPorEliminar = null },
             title = { Text("Eliminar incidencia") },
-            text = { Text("¿Quieres eliminar este reporte? Esta acción no se puede deshacer.") },
+            text = {
+                Text("¿Quieres eliminar este reporte? Esta acción no se puede deshacer.")
+            },
             confirmButton = {
                 TextButton(
                     enabled = !viewModel.eliminandoIncidencia,
@@ -237,10 +254,14 @@ fun MisIncidenciasScreen(
                         viewModel.eliminarIncidencia(incidencia.id)
                         incidenciaPorEliminar = null
                     }
-                ) { Text("Eliminar") }
+                ) {
+                    Text("Eliminar")
+                }
             },
             dismissButton = {
-                TextButton(onClick = { incidenciaPorEliminar = null }) { Text("Cancelar") }
+                TextButton(onClick = { incidenciaPorEliminar = null }) {
+                    Text("Cancelar")
+                }
             }
         )
     }
@@ -252,10 +273,7 @@ private fun IncidenciaCard(
     alTocar: () -> Unit,
     alSolicitarEliminar: (() -> Unit)? = null
 ) {
-    val foto = remember(
-        incidencia.id,
-        incidencia.fotoEvidencia
-    ) {
+    val foto = remember(incidencia.id, incidencia.fotoEvidencia) {
         incidencia.fotoEvidencia?.let { bytes ->
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         }
@@ -287,9 +305,7 @@ private fun IncidenciaCard(
             .fillMaxWidth()
             .clickable(onClick = alTocar),
         shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -313,7 +329,7 @@ private fun IncidenciaCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = incidencia.categoria,
+                    text = incidencia.categoria.ifBlank { "Reporte comunitario" },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -323,7 +339,7 @@ private fun IncidenciaCard(
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
-                        text = incidencia.estado,
+                        text = incidencia.estado.ifBlank { "Sin estado" },
                         color = colorTextoEstado,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(
@@ -360,13 +376,13 @@ private fun IncidenciaCard(
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = incidencia.sector,
+                    text = incidencia.sector.ifBlank { "Sector sin especificar" },
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
 
             Text(
-                text = "Prioridad: ${incidencia.prioridad}",
+                text = "Prioridad: ${incidencia.prioridad.ifBlank { "Sin especificar" }}",
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(

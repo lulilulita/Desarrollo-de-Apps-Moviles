@@ -89,7 +89,7 @@ fun DetalleIncidenciaScreen(
     val colorEstado = when (estadoNormalizado) {
         "cerrada" -> MaterialTheme.colorScheme.tertiaryContainer
         "en revisión" -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surface
     }
 
     val colorTextoEstado = when (estadoNormalizado) {

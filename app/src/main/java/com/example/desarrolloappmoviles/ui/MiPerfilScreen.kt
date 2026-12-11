@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MiPerfilScreen(
     nombreUsuario: String,
-    volverInicio: () -> Unit,
     cerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -25,23 +24,47 @@ fun MiPerfilScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Mi perfil", style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
+        Text("Tu cuenta", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Administra tu sesión de CuidApp en este dispositivo.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
             Column(
-                Modifier.fillMaxWidth().padding(24.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Filled.AccountCircle, contentDescription = "Perfil", modifier = Modifier.size(80.dp))
-                Text(nombreUsuario.ifBlank { "Usuario de CuidApp" }, style = MaterialTheme.typography.titleLarge)
-                Text("Rol: Vecina o vecino")
+                Icon(
+                    imageVector = Icons.Filled.AccountCircle,
+                    contentDescription = "Perfil",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(80.dp)
+                )
+
+                Text(
+                    nombreUsuario.ifBlank { "Usuario de CuidApp" },
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+
+                Text(
+                    "Rol: Vecina o vecino",
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
         }
         Button(onClick = { confirmarSalida = true }, modifier = Modifier.fillMaxWidth()) {
             Text("Cerrar sesión")
-        }
-        OutlinedButton(onClick = volverInicio, modifier = Modifier.fillMaxWidth()) {
-            Text("Volver al inicio")
         }
     }
 

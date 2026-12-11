@@ -27,12 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.desarrolloappmoviles.R
 import com.example.desarrolloappmoviles.viewmodel.RegistroViewModel
-
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Row
 @Composable
 fun RegistroScreen(
     viewModel: RegistroViewModel,
@@ -47,9 +51,51 @@ fun RegistroScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Image(painterResource(R.drawable.muni_logo), "Logo municipal de referencia", Modifier.size(72.dp))
-        Text("Crear cuenta", style = MaterialTheme.typography.headlineSmall)
-        Text("Crea tu cuenta para registrar incidencias comunitarias.")
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            shape = MaterialTheme.shapes.large
+        ) {
+            Row(
+                modifier = Modifier.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondary,
+                    shape = CircleShape
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Ícono de CuidApp",
+                        modifier = Modifier.padding(8.dp).size(38.dp)
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Únete a CuidApp",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Participa en el cuidado de tu comunidad.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("Crea tu cuenta", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "Completa tus datos para reportar situaciones y consultar su seguimiento.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         OutlinedTextField(
             enabled = !viewModel.cargando,
@@ -64,8 +110,10 @@ fun RegistroScreen(
                 Icon(Icons.Filled.Person, contentDescription = "Nombre")
             },
             isError = viewModel.errorNombre.isNotEmpty(),
-            supportingText = { Text(viewModel.errorNombre) },
+            // Nombre
+            supportingText = {if (viewModel.errorNombre.isNotEmpty()) Text(viewModel.errorNombre) },
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -82,8 +130,10 @@ fun RegistroScreen(
                 Icon(Icons.Filled.Person, contentDescription = "Apellido")
             },
             isError = viewModel.errorApellido.isNotEmpty(),
-            supportingText = { Text(viewModel.errorApellido) },
+            // Apellido
+            supportingText = {if (viewModel.errorApellido.isNotEmpty()) Text(viewModel.errorApellido) },
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -104,8 +154,10 @@ fun RegistroScreen(
                 keyboardType = KeyboardType.Email
             ),
             isError = viewModel.errorCorreo.isNotEmpty(),
-            supportingText = { Text(viewModel.errorCorreo) },
+            // Correo
+            supportingText = {if (viewModel.errorCorreo.isNotEmpty()) Text(viewModel.errorCorreo) },
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -127,8 +179,12 @@ fun RegistroScreen(
             ),
             visualTransformation = PasswordVisualTransformation(),
             isError = viewModel.errorContrasena.isNotEmpty(),
-            supportingText = { Text(viewModel.errorContrasena) },
+            // Contraseña
+            supportingText = {if (viewModel.errorContrasena.isNotEmpty()) {
+                    Text(viewModel.errorContrasena)
+                } else {Text("Usa al menos 6 caracteres.")}},
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -149,24 +205,33 @@ fun RegistroScreen(
             ),
             visualTransformation = PasswordVisualTransformation(),
             isError = viewModel.errorConfirmacion.isNotEmpty(),
-            supportingText = { Text(viewModel.errorConfirmacion) },
+            // Confirmación
+            supportingText = {if (viewModel.errorConfirmacion.isNotEmpty()) Text(viewModel.errorConfirmacion)},
             singleLine = true,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
 
         Button(
             onClick = { viewModel.validarRegistro() },
             enabled = !viewModel.cargando,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(54.dp)
         ) {
             if (viewModel.cargando) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else Text(
-                text = "Crear cuenta",
-                style = MaterialTheme.typography.titleMedium
-            )
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text(
+                    "Crear cuenta",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
 
         AnimatedVisibility(visible = viewModel.mensaje.isNotEmpty()) {

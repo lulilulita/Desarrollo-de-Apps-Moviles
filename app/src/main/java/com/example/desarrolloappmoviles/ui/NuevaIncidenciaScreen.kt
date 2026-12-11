@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -60,6 +60,9 @@ import com.example.desarrolloappmoviles.R
 import com.example.desarrolloappmoviles.viewmodel.IncidenciaViewModel
 import java.io.ByteArrayOutputStream
 import java.io.File
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.CheckCircle
 
 @Composable
 fun NuevaIncidenciaScreen(
@@ -85,7 +88,7 @@ fun NuevaIncidenciaScreen(
                 viewModel.fotoEvidencia = cargarFotoReducida(context, uri)
                 errorCamara = if (viewModel.fotoEvidencia == null) "No se pudo cargar la foto." else ""
 
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 viewModel.fotoEvidencia = null
                 errorCamara = "No se pudo cargar la foto."
             }
@@ -111,7 +114,7 @@ fun NuevaIncidenciaScreen(
 
                 uriPendiente = uriFoto.toString()
                 takePictureLauncher.launch(uriFoto)
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 errorCamara = "No se pudo abrir la cámara."
             }
         } else {
@@ -153,14 +156,17 @@ fun NuevaIncidenciaScreen(
                     Text("Cuéntanos qué ocurre en tu comunidad.")
                 }
 
-                Image(
-                    painter = painterResource(id = R.drawable.muni_logo),
-                    contentDescription = "Logo municipal de referencia",
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(14.dp)),
-                    contentScale = ContentScale.Fit
-                )
+                Surface(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Ícono de CuidApp",
+                        modifier = Modifier.padding(10.dp).size(42.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
         }
 
@@ -192,7 +198,7 @@ fun NuevaIncidenciaScreen(
                 viewModel.errorDescripcion = ""
             },
             label = { Text("Descripción") },
-            leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
             placeholder = {
                 Text("Ejemplo: luminaria apagada en el sector ficticio A.")
             },
@@ -254,7 +260,7 @@ fun NuevaIncidenciaScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.LocationOn,
+                        imageVector = Icons.Filled.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -400,7 +406,11 @@ private fun SelectorIncidencia(
             label = { Text(titulo) },
             leadingIcon = {
                 Icon(
-                    imageVector = if (titulo == "Sector ficticio") Icons.Filled.LocationOn else Icons.Filled.Info,
+                    imageVector = when (titulo) {
+                        "Categoría" -> Icons.AutoMirrored.Filled.List
+                        "Prioridad" -> Icons.Filled.CheckCircle
+                        else -> Icons.Filled.LocationOn
+                    },
                     contentDescription = null
                 )
             },

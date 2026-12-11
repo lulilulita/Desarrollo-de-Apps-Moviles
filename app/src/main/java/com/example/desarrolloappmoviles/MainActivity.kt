@@ -7,13 +7,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.desarrolloappmoviles.ui.*
 import com.example.desarrolloappmoviles.viewmodel.*
+import com.example.desarrolloappmoviles.ui.theme.CuidAppTheme
 
 class MainActivity : ComponentActivity() {
     // Una fábrica entrega el repositorio a cada ViewModel. viewModels los conserva al rotar.
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            CuidAppTheme {
                 Scaffold(Modifier.fillMaxSize()) { padding ->
                     Navegacion(
                         loginViewModel = loginViewModel,
